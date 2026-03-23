@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head><title>Test Storage</title></head>
+<body>
+    <button id="uploadBtn">Upload Test Blob</button>
+    <div id="status">Waiting...</div>
+    <script type="module">
+        import { storage, auth } from './firebase-config.js';
+        import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-storage.js";
+        import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+        document.getElementById('uploadBtn').addEventListener('click', async () => {
+            document.getElementById('status').innerText = "Logging in...";
+            try {
+                await signInWithEmailAndPassword(auth, 'athulsajeev2121@gmail.com', '12Athul@lpu');
+                document.getElementById('status').innerText = "Logged in. Uploading...";
+                const fileRef = ref(storage, `test_${Date.now()}.txt`);
+                const blob = new Blob(["hello world"], { type: 'text/plain' });
+                await uploadBytes(fileRef, blob);
+                document.getElementById('status').innerText = "Uploaded! Getting URL...";
+                const url = await getDownloadURL(fileRef);
+                document.getElementById('status').innerText = "DONE: " + url;
+                console.log("TEST SUCCESS:", url);
+            } catch (e) {
+                console.error(e);
+                document.getElementById('status').innerText = "ERROR: " + e.message;
+            }
+        });
+
+        // Automatically trigger test to save steps
+        setTimeout(() => document.getElementById('uploadBtn').click(), 500);
+    </script>
+</body>
+</html>

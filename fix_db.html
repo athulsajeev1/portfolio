@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Fixing Data</title></head>
+<body>
+  <h1>Fixing Database...</h1>
+  <p id="status">Working...</p>
+  <script type="module">
+    import { db, auth } from './firebase-config.js';
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+    import { collection, getDocs, deleteDoc, addDoc, doc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+    async function fix() {
+      try {
+        await signInWithEmailAndPassword(auth, 'athulsajeev2121@gmail.com', '12Athul@lpu');
+        
+        // 1. Move Certifications and fix LeetCode
+        const snap = await getDocs(collection(db, "achievements"));
+        for (let d of snap.docs) {
+          const data = d.data();
+          
+          if (data.icon === "📜") {
+            await addDoc(collection(db, "certifications"), {
+              title: data.title,
+              issuer: data.description,
+              createdAt: data.createdAt || new Date().toISOString()
+            });
+            await deleteDoc(doc(db, "achievements", d.id));
+          }
+          
+          if (data.title && data.title.includes("100+ Problems on LeetCode")) {
+            await deleteDoc(doc(db, "achievements", d.id));
+            await addDoc(collection(db, "achievements"), {
+                title: "Solved 250+ Problems on LeetCode",
+                icon: "🏆",
+                description: "Ranked among global competitive coders on LeetCode by solving 250+ problems in data structures and algorithms.",
+                createdAt: new Date().toISOString()
+            });
+          }
+        }
+
+        // 2. Add Skills if missing
+        const skillsSnap = await getDocs(collection(db, "skills"));
+        if (skillsSnap.empty) {
+          const skills = [
+            { category: "Languages", skills: "Python, C++, C, Java", fullWidth: false, createdAt: new Date(Date.now() + 1000).toISOString() },
+            { category: "Frameworks", skills: "Flask, FastAPI, PyTorch, Scikit-learn, LangChain", fullWidth: false, createdAt: new Date(Date.now() + 2000).toISOString() },
+            { category: "AI / ML", skills: "Machine Learning, Deep Learning, NLP, Sentiment Analysis, LLMs", fullWidth: false, createdAt: new Date(Date.now() + 3000).toISOString() },
+            { category: "Tools & Platforms", skills: "GitHub, VS Code, LeetCode, HackerRank, Matplotlib", fullWidth: false, createdAt: new Date(Date.now() + 4000).toISOString() },
+            { category: "Soft Skills", skills: "Project Management, Adaptability, Critical Thinking, Problem Solving", fullWidth: true, createdAt: new Date(Date.now() + 5000).toISOString() }
+          ];
+          for (let s of skills) {
+             await addDoc(collection(db, "skills"), s);
+          }
+        }
+        document.getElementById('status').innerText = "DONE!";
+      } catch (e) {
+        document.getElementById('status').innerText = "ERROR: " + e.message;
+      }
+    }
+    fix();
+  </script>
+</body>
+</html>

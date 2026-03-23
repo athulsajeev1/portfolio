@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Portfolio</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="admin.css">
+    <script>
+        if (window.location.protocol === 'file:') {
+            alert("STOP! Authentication will not work if opened directly from your computer files. Please copy and paste http://localhost:8000/admin.html into your browser address bar!");
+            document.write("<h1 style='color:red;text-align:center;margin-top:20%;background:#000;padding:2rem;'>ERROR: You MUST use the Localhost server!<br><a href='http://localhost:8000/admin.html' style='color:#fff'>Click here to go to http://localhost:8000/admin.html</a></h1>");
+        }
+    </script>
+</head>
+
+<body>
+
+    <div id="login-screen" class="screen">
+        <div class="login-card">
+            <div class="logo">AS_ <span>Admin</span></div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <p id="login-error" class="error-msg"></p>
+                <button type="submit" class="btn btn-primary" id="login-btn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboard-screen" class="screen hidden">
+        <nav>
+            <div class="nav-logo">AS_ <span>Admin</span></div>
+            <div class="nav-actions">
+                <button id="logout-btn" class="btn btn-ghost">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-content">
+            <div class="tabs">
+        <button class="tab-btn active" data-target="projects-tab">Projects</button>
+        <button class="tab-btn" data-target="achievements-tab">Achievements</button>
+        <button class="tab-btn" data-target="certifications-tab">Certifications</button>
+        <button class="tab-btn" data-target="skills-tab">Skills</button>
+      </div>
+
+            <!-- Projects Tab -->
+            <div id="projects-tab" class="tab-content active">
+                <div class="header-action">
+                    <h2>Manage Projects</h2>
+                    <button class="btn btn-primary" id="show-add-project">Add Project</button>
+                </div>
+
+                <div id="project-form-container" class="form-container hidden">
+                    <h3 id="project-form-title">Add New Project</h3>
+                    <form id="project-form">
+                        <input type="hidden" id="project-id">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Title</label>
+                                <input type="text" id="project-title" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Subtitle (e.g. PROJECT · 01 · 2025)</label>
+                                <input type="text" id="project-subtitle" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="project-desc" rows="3" required></textarea>
+                        </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Tech Stack (Comma separated)</label>
+                                    <input type="text" id="project-tech" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>GitHub/Live Link URL</label>
+                                    <input type="url" id="project-link" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Snapshot / Image Upload (Optional)</label>
+                                <input type="file" id="project-snapshot" accept="image/*" style="width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0.85rem 1.2rem; color: var(--text); font-family: var(--display); font-size: 0.9rem; outline: none;">
+                                <div id="snapshot-preview" style="margin-top: 10px;"></div>
+                                <input type="hidden" id="project-snapshot-url">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" id="save-project-btn" class="btn btn-primary">Save Project</button>
+                            <button type="button" class="btn btn-ghost" id="cancel-project">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="items-list" id="admin-projects-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Achievements Tab -->
+            <div id="achievements-tab" class="tab-content hidden">
+                <div class="header-action">
+                    <h2>Manage Achievements</h2>
+                    <button class="btn btn-primary" id="show-add-achievement">Add Achievement</button>
+                </div>
+
+                <div id="achievement-form-container" class="form-container hidden">
+                    <h3 id="achievement-form-title">Add New Achievement</h3>
+                    <form id="achievement-form">
+                        <input type="hidden" id="achievement-id">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Title</label>
+                                <input type="text" id="achievement-title" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Icon (Emoji)</label>
+                                <input type="text" id="achievement-icon" value="🏆" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="achievement-desc" rows="2" required></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save Achievement</button>
+                            <button type="button" class="btn btn-ghost" id="cancel-achievement">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="items-list" id="admin-achievements-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+      <!-- Certifications Tab -->
+      <div id="certifications-tab" class="tab-content hidden">
+        <div class="header-action">
+          <h2>Manage Certifications</h2>
+          <button class="btn btn-primary" id="show-add-certification">Add Certification</button>
+        </div>
+
+        <div id="certification-form-container" class="form-container hidden">
+          <h3 id="certification-form-title">Add New Certification</h3>
+          <form id="certification-form">
+            <input type="hidden" id="certification-id">
+            <div class="form-group">
+              <label>Certification Title</label>
+              <input type="text" id="certification-title" required>
+            </div>
+            <div class="form-group">
+              <label>Issuer / Date (e.g. Infosys · Sep 2025)</label>
+              <input type="text" id="certification-issuer" required>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Certification</button>
+              <button type="button" class="btn btn-ghost" id="cancel-certification">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="items-list" id="admin-certifications-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+          <!-- Skills Tab -->
+      <div id="skills-tab" class="tab-content hidden">
+        <div class="header-action">
+          <h2>Manage Skills</h2>
+          <button class="btn btn-primary" id="show-add-skill">Add Skill Category</button>
+        </div>
+
+        <div id="skill-form-container" class="form-container hidden">
+          <h3 id="skill-form-title">Add New Skill Category</h3>
+          <form id="skill-form">
+            <input type="hidden" id="skill-id">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Category Name (e.g. Languages)</label>
+                <input type="text" id="skill-category" required>
+              </div>
+              <div class="form-group">
+                <label>Make Card Full Width?</label>
+                <select id="skill-fullwidth" style="width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 0.85rem 1.2rem; color: var(--text); font-family: var(--display); font-size: 0.9rem; outline: none;">
+                  <option value="false">No (Half Width)</option>
+                  <option value="true">Yes (Full Width)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Skills (Comma separated, e.g. Python, Java, C++)</label>
+              <textarea id="skill-items" rows="2" required></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Save Category</button>
+              <button type="button" class="btn btn-ghost" id="cancel-skill">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="items-list" id="admin-skills-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+        </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+
+</html>

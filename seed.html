@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seed Database</title>
+  <style>
+    body { font-family: monospace; background: #0a0a0f; color: #00e5ff; padding: 2rem; }
+    .success { color: #00ff00; }
+    .error { color: #ff0000; }
+  </style>
+</head>
+<body>
+  <h2>Firebase Auto-Seeder</h2>
+  <div id="log">Initializing...<br></div>
+
+  <script type="module">
+    import { db, auth } from './firebase-config.js';
+    import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+    import { collection, addDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+    const addLog = (msg, type = '') => {
+      document.getElementById('log').innerHTML += `<span class="${type}">${msg}</span><br>`;
+    };
+
+    const projects = [
+      {
+        title: "Adaptive Stock Market Prediction System",
+        subtitle: "July 2025",
+        description: "Developed a next-day stock price forecasting model using machine learning and sentiment-driven signals from financial news. Implemented Linear Regression trained on 6 months of stock price data, integrated with sentiment scores derived from TextBlob and VADER, along with market trend indicators. Achieved improved prediction consistency and reliability through combined price-trend-sentiment modeling, with results visualized using Matplotlib for comparative accuracy interpretation.",
+        tech: "Python, Linear Regression, TextBlob, VADER, Matplotlib",
+        link: "https://github.com/athulsajeev1",
+        createdAt: new Date().toISOString()
+      },
+      {
+        title: "AI Mock Interviewer",
+        subtitle: "Mar 2025",
+        description: "Designed an interview-assistant system that interprets candidate resumes from PDF files and produces customized, job-aligned interview questions based on extracted content. Utilized facebook/opt-350m within LangChain to generate 5 tailored questions. Developed prompt logic, implemented duplication control, and deployed the tool using a FastAPI backend with a dynamic Tailwind UI. Delivered ~85% question relevance accuracy with zero redundancy.",
+        tech: "LangChain, FastAPI, OPT-350M, Tailwind UI, NLP",
+        link: "https://github.com/athulsajeev1",
+        createdAt: new Date().toISOString()
+      },
+      {
+        title: "Campus Management System",
+        subtitle: "PROJECT · 03 · 2025",
+        description: "A Python-based campus ecosystem with four modules: smart attendance tracking, food stall pre-ordering, campus resource optimization, and remedial class management. Automates admin processes with data-driven insights and optional AI features.",
+        tech: "Python, Data Analytics, AI/ML, Automation, Resource Optimization",
+        link: "https://github.com/athulsajeev1/campusmanagementsystem.git",
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    const achievements = [
+      {
+        title: "Solved 250+ Problems on LeetCode",
+        icon: "🏆",
+        description: "Ranked among global competitive coders on LeetCode by solving 250+ problems in data structures and algorithms.",
+        createdAt: new Date().toISOString()
+      },
+      {
+        title: "Secured Bronze Level in Python on HackerRank",
+        icon: "🥉",
+        description: "Obtained Bronze certification in Python on HackerRank through extensive algorithmic skill-building and practice.",
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    const certifications = [
+      {
+        title: "Computational Theory: Language Principle & Finite Automata Theory",
+        issuer: "Infosys Springboard · Sep 2025",
+        createdAt: new Date().toISOString()
+      },
+      {
+        title: "ChatGPT-4 Prompt Engineering: Generative AI & LLM",
+        issuer: "Infosys Springboard · Aug 2025",
+        createdAt: new Date().toISOString()
+      },
+      {
+        title: "Build Generative AI Apps and Solutions with No-Code Tools",
+        issuer: "Infosys Springboard · Aug 2025",
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    async function seedDB() {
+      try {
+        addLog('Attempting to log in as administrator...');
+        await signInWithEmailAndPassword(auth, 'athulsajeev2121@gmail.com', '12Athul@lpu');
+        addLog('Login successful! ✅', 'success');
+
+        addLog('<br>Adding Projects...');
+        for (let p of projects) {
+          await addDoc(collection(db, "projects"), p);
+          addLog(`Added project: ${p.title}`);
+        }
+
+        addLog('<br>Adding Achievements...');
+        for (let a of achievements) {
+          await addDoc(collection(db, "achievements"), a);
+          addLog(`Added achievement: ${a.title}`);
+        }
+
+        addLog('<br>Adding Certifications...');
+        for (let c of certifications) {
+          await addDoc(collection(db, "certifications"), c);
+          addLog(`Added certification: ${c.title}`);
+        }
+
+        addLog('<br><br>ALL DATA SUCCESSFULLY ADDED TO FIREBASE FIRESTORE! 🎉', 'success');
+        addLog('You can now close this tab, visit your admin panel or Baseportfolio.html');
+      } catch (error) {
+        console.error(error);
+        addLog(`ERROR: ${error.message}`, 'error');
+      }
+    }
+
+    seedDB();
+  </script>
+</body>
+</html>
